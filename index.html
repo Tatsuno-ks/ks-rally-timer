@@ -626,6 +626,35 @@
       background: #f43f5e;
     }
 
+    .btn-ally-sort {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.52);
+    }
+    .btn-ally-sort:hover {
+      background: rgba(99, 102, 241, 0.36);
+      color: #ffffff;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .btn-warn:hover {
+      background: rgba(245, 158, 11, 0.3);
+      color: #fef3c7;
+    }
+
+    .btn-warn-solid {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #b45309;
+    }
+    .btn-warn-solid:hover {
+      background: #f59e0b;
+    }
+
     .status-hint-box {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
@@ -725,7 +754,7 @@
     th[data-col="arrivalUtc"],   td[data-col="arrivalUtc"]   { width: 124px; min-width: 118px; }
     th[data-col="flag"],         td[data-col="flag"]         { width: 78px;  min-width: 74px; }
     th[data-col="actualRemain"], td[data-col="actualRemain"] { width: 114px; min-width: 108px; }
-    th[data-col="countdown"],    td[data-col="countdown"]    { width: 112px; min-width: 104px; }
+    th[data-col="countdown"],    td[data-col="countdown"]    { width: 126px; min-width: 118px; }
     th[data-col="march"],        td[data-col="march"]        { width: 92px;  min-width: 86px; }
     th[data-col="petMarch"],     td[data-col="petMarch"]     { width: 96px;  min-width: 90px; }
     th[data-col="petBuff"],      td[data-col="petBuff"]      { width: 94px;  min-width: 88px; }
@@ -1360,6 +1389,70 @@
 
     .time-utc.is-active {
       color: #e2e8f0;
+    }
+
+    .countdown-cell-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .countdown-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-stepper-btns {
+      display: none;
+      flex-direction: column;
+      width: 21px;
+      flex-shrink: 0;
+    }
+
+    .rally-table tbody tr.row-active .countdown-stepper-btns {
+      display: flex;
+    }
+
+    .cd-step-btn {
+      width: 21px;
+      height: 15px;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #162238;
+      color: #cbd5e1;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      font-size: 0.5rem;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cd-step-btn.step-up {
+      border-radius: 5px 5px 0 0;
+      border-bottom: none;
+    }
+
+    .cd-step-btn.step-down {
+      border-radius: 0 0 5px 5px;
+      border-top: 1px solid rgba(71, 85, 105, 0.75);
+    }
+
+    .cd-step-btn:hover {
+      background: #273a5e;
+      color: #ffffff;
+      border-color: var(--accent-sky);
+    }
+
+    .cd-step-btn:active {
+      background: #0284c7;
+      color: #ffffff;
     }
 
     .countdown-main {
@@ -2657,7 +2750,8 @@
     }
 
     body.is-readonly .rally-table .combo-btn,
-    body.is-readonly .rally-table .step-btn {
+    body.is-readonly .rally-table .step-btn,
+    body.is-readonly .rally-table .countdown-stepper-btns {
       display: none !important;
     }
 
@@ -3045,13 +3139,25 @@
             <span aria-hidden="true">&#8597;</span>
             <span data-i18n="btnSort">依着彈UTC排序</span>
           </button>
+          <button type="button" id="btn-sort-ally" class="btn btn-ally-sort">
+            <span aria-hidden="true">&#8645;</span>
+            <span data-i18n="btnSortAlly">依所屬同盟排序</span>
+          </button>
           <button type="button" id="btn-sort-reset" class="btn btn-sort-reset">
             <span aria-hidden="true">&#8634;</span>
             <span data-i18n="btnSortReset">還原共用順序</span>
           </button>
+          <button type="button" id="btn-reset-march" class="btn btn-warn editor-only-ctrl">
+            <span aria-hidden="true">&#8634;</span>
+            <span data-i18n="btnResetMarch">恢復預設行軍</span>
+          </button>
           <button type="button" id="btn-reset" class="btn btn-danger editor-only-ctrl">
             <span aria-hidden="true">&#8635;</span>
             <span data-i18n="btnReset">重置所有集結</span>
+          </button>
+          <button type="button" id="btn-delete-enemies" class="btn btn-danger editor-only-ctrl">
+            <span aria-hidden="true">&#128465;</span>
+            <span data-i18n="btnDeleteEnemies">刪除所有敵軍</span>
           </button>
         </div>
 
@@ -3166,6 +3272,32 @@
       <div class="modal-actions">
         <button type="button" id="btn-modal-cancel" class="btn btn-secondary" data-i18n="modalCancel">取消</button>
         <button type="button" id="btn-modal-confirm" class="btn btn-danger-solid" data-i18n="modalConfirm">確認重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Default March Confirmation Modal -->
+  <div id="reset-march-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-march-modal-title">
+    <div class="modal-box">
+      <h2 id="reset-march-modal-title" class="modal-title" data-i18n="resetMarchModalTitle">確認恢復預設行軍值？</h2>
+      <p class="modal-desc" data-i18n="resetMarchModalDesc">
+        將把表格中所有列的「行軍秒數」重設為 36 秒、「寵物行軍秒數」重設為 30 秒，並即時同步給所有在線成員；同盟、集結主名與目前計時狀態皆會保留。
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-reset-march-cancel" class="btn btn-secondary" data-i18n="modalCancel">取消</button>
+        <button type="button" id="btn-reset-march-confirm" class="btn btn-warn-solid" data-i18n="resetMarchModalConfirm">確認恢復預設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete All Enemies Confirmation Modal -->
+  <div id="delete-enemies-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-enemies-modal-title">
+    <div class="modal-box">
+      <h2 id="delete-enemies-modal-title" class="modal-title" data-i18n="deleteEnemiesModalTitle">確認刪除所有敵軍列？</h2>
+      <p id="delete-enemies-modal-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-delete-enemies-cancel" class="btn btn-secondary" data-i18n="modalCancel">取消</button>
+        <button type="button" id="btn-delete-enemies-confirm" class="btn btn-danger-solid" data-i18n="deleteEnemiesModalConfirm">確認刪除敵軍</button>
       </div>
     </div>
   </div>
@@ -3430,13 +3562,16 @@
           clockJp: '日本時間',
           btnAddRow: '新增一列',
           btnSort: '依着彈UTC排序',
+          btnSortAlly: '依所屬同盟排序',
+          btnResetMarch: '恢復預設行軍',
           btnReset: '重置所有集結',
+          btnDeleteEnemies: '刪除所有敵軍',
           btnManualSave: '手動存檔',
           btnExport: '匯出存檔 (.json)',
           btnImport: '匯入存檔',
           saveAuto: function (hms) { return '已自動存檔 ' + hms; },
           saveManual: function (hms) { return '已手動存檔 ' + hms; },
-          usageHintHtml: '<span><strong>同步校正：</strong>於「實際殘餘集結時間」輸入 <code>mm:ss</code> 並按 <code>Enter</code>，自動計算校正秒數並同步倒數與着彈 UTC；所有輸入框按 <code>Enter</code> 可跳至同欄下一列。</span>',
+          usageHintHtml: '<span><strong>殘餘校準＆微調：</strong>於「實際殘餘集結時間」輸入 <code>mm:ss</code> 按 <code>Enter</code> 自動反推集結開始 UTC（到達校正歸零，超過 5 分自動切 10 分待機）；啟動後可直接點「集結倒數」旁的 <code>▲/▼</code> 微調 ±1 秒。</span>',
           alertAlly: '着彈30秒前：我方(藍)',
           alertEnemy: '着彈30秒前：敵方(紅)',
           col_ally: '所屬同盟',
@@ -3466,16 +3601,19 @@
             '設定「所屬同盟」、「集結主名」、「行軍秒數」（預設 36 秒）、「寵物行軍秒數」（預設 30 秒，與行軍秒數各自獨立）與「集結待機(分)」（預設 5 分）。',
             '手動開啟「寵物增益 (ON)」後，按鈕下方開始 2 小時倒數（歸零或手動按 OFF 結束），着彈計算改用「寵物行軍秒數」並高亮該欄；若寵物行軍秒數為空或 0 則暫用行軍秒數，輸入正數後立即切換。',
             '發現集結時按「集結開關 (ON)」記錄集結開始 UTC 並開始倒數；集結結束或重置時不會影響寵物增益與 2 小時倒數。',
-            '需校正誤差時，於「實際殘餘集結時間」輸入 mm:ss 後按 Enter 或點擊外部，系統自動計算「到達校正時間」並同步「集結倒數」與「着彈 UTC」。',
-            '「行軍秒數」、「寵物行軍秒數」與「到達校正時間」支援右側 ▲/▼ 與鍵盤 ↑/↓ ±1 秒微調；表格內任一輸入框按 Enter 跳至同欄下一列（Shift+Enter 跳上一列）。',
+            '半路發現集結或需重設基準時，於「實際殘餘集結時間」輸入 mm:ss 按 Enter 或點擊外部，系統自動反推「集結開始 UTC」並將「到達校正時間」歸零（若輸入超過 05:00 且待機小於 10 分，將自動切為 10 分待機）。',
+            '集結啟動 (ON) 後，「集結倒數」右側會出現 ▲/▼ 快捷鍵可直接微調 ±1 秒（連動更新到達校正時間）；「行軍秒數」、「寵物行軍秒數」與「到達校正時間」亦支援 ▲/▼ 與鍵盤 ↑/↓ ±1 秒微調；任一輸入框按 Enter 跳至同欄下一列（Shift+Enter 跳上一列）。',
             '距離着彈前 30 秒依我方(藍)／敵方(紅)變色提醒；抵達着彈時間後自動復原顏色、集結開關切回 OFF 並清空開始／殘餘／校正欄位。',
             '拖曳表頭左側 ⋮⋮ 可調整欄序，拖曳「集結主名」左側 ⋮⋮ 可調整列序；頂部可收合台灣/日本時間與工具列，並透過「⚙ 欄位顯示」勾選隱藏欄位、切換「精簡6欄」或重設順序。'
           ],
           toolbarGuideTitle: '工作列按鈕說明',
           toolbarGuideItems: [
             { label: '+ 新增一列', desc: '在表格最下方新增一列（預設行軍 36 秒、寵物行軍 30 秒、待機 5 分、寵物增益 OFF）。' },
-            { label: '依着彈UTC排序', desc: '將目前集結 ON 且已算出着彈時間的列依着彈時間由近到遠排至最上方，未啟動列排在下方。' },
+            { label: '依着彈UTC排序', desc: '將目前集結 ON 且已算出着彈時間的列依着彈時間由近到遠排至最上方，未啟動列排在下方（雲端模式下僅影響本機畫面）。' },
+            { label: '依所屬同盟排序', desc: '將友軍（LOG／VBQ／VRR／YZP 等）排在上方、敵軍（敵1／幽靈1／敵2／幽靈2 等）排在下方、空白同盟排在最底端（雲端模式下僅影響本機畫面，可按「還原共用順序」恢復）。' },
+            { label: '恢復預設行軍', desc: '將所有列的行軍秒數恢復為 36 秒、寵物行軍秒數恢復為 30 秒，並保留名單與計時狀態（附確認視窗）。' },
             { label: '重置所有集結', desc: '將所有列集結開關切回 OFF，清空集結開始 UTC、實際殘餘集結時間與到達校正時間；保留基本資料與寵物增益 2 小時倒數。' },
+            { label: '刪除所有敵軍', desc: '戰後一鍵移除所有敵方同盟列（附確認視窗；若全表皆為敵軍會自動保留 1 個空白列）。' },
             { label: '手動存檔', desc: '立即將目前表格資料、欄位設定與版面狀態寫入瀏覽器本機儲存空間（平時每次修改亦會自動存檔）。' },
             { label: '匯出存檔 (.json)', desc: '將列資料、欄位順序、隱藏設定與收合狀態匯出為 .json 檔供備份或分享。' },
             { label: '匯入存檔', desc: '讀取先前匯出的 .json 檔案並還原整份設定與表格資料。' }
@@ -3515,7 +3653,20 @@
           toastImported: function (n) { return '已成功匯入 ' + n + ' 列資料'; },
           toastImportError: '匯入失敗：檔案格式不正確',
           toastCalibInvalid: '請輸入有效的 mm:ss 或秒數格式（例如 04:10）',
-          toastCalibApplied: function (corrStr) { return '已同步實際殘餘時間（到達校正：' + corrStr + ' 秒）'; },
+          toastCalibApplied: function (startHms) { return '已依實際殘餘時間校準（集結開始 UTC ' + startHms + '，到達校正已歸零）'; },
+          toastCalibAppliedAutoWait: function (startHms) { return '輸入超過 5 分，已自動切換 10 分待機並校準（集結開始 UTC ' + startHms + '）'; },
+          toastRemainStepInactive: '此列尚未啟動集結 (ON)，請先啟動或輸入殘餘時間',
+          toastSortAllyDone: '已依所屬同盟排序（友軍在上、敵軍在下）',
+          toastSortAllyLocalDone: '已依所屬同盟排序（僅影響本機畫面，不打亂其他幹部）',
+          resetMarchModalTitle: '確認恢復預設行軍值？',
+          resetMarchModalDesc: '將把表格中所有列的「行軍秒數」重設為 36 秒、「寵物行軍秒數」重設為 30 秒，並即時同步給所有在線成員；同盟、集結主名與目前計時狀態皆會保留。',
+          resetMarchModalConfirm: '確認恢復預設',
+          toastResetMarchDone: '已將所有列恢復為預設行軍（36 秒／寵物 30 秒）',
+          deleteEnemiesModalTitle: '確認刪除所有敵軍列？',
+          deleteEnemiesModalDesc: function (n) { return '即將刪除表格中所有 ' + n + ' 列敵軍資料（敵1／幽靈1／敵2／幽靈2 等），此操作會即時同步給所有在線成員且無法復原。是否繼續？'; },
+          deleteEnemiesModalConfirm: '確認刪除敵軍',
+          toastDeleteEnemiesNone: '目前表格中沒有任何敵軍列可刪除',
+          toastDeleteEnemiesDone: function (n) { return '已刪除 ' + n + ' 列敵軍資料'; },
           toastCopySuccess: function (n) { return '已複製 ' + n + ' 筆着彈資訊'; },
           toastCopySingleSuccess: '已複製此列着彈資訊',
           toastCopyEmpty: '目前沒有符合條件的進行中集結',
@@ -3657,13 +3808,16 @@
           clockJp: '日本時間',
           btnAddRow: '行を追加',
           btnSort: '着弾UTC順に並べ替え',
+          btnSortAlly: '所属同盟順に並べ替え',
+          btnResetMarch: '行軍を初期値に戻す',
           btnReset: '全集結リセット',
+          btnDeleteEnemies: '敵軍をすべて削除',
           btnManualSave: '手動保存',
           btnExport: 'エクスポート (.json)',
           btnImport: 'インポート',
           saveAuto: function (hms) { return '自動保存済 ' + hms; },
           saveManual: function (hms) { return '手動保存済 ' + hms; },
-          usageHintHtml: '<span><strong>同期補正：</strong>「集結待残時間」に <code>mm:ss</code> を入力して <code>Enter</code> で補正秒数を自動算出し同期します。各入力欄で <code>Enter</code> を押すと同列の下の行へ移動します。</span>',
+          usageHintHtml: '<span><strong>待残基準＆微調整：</strong>「集結待残時間」に <code>mm:ss</code> を入力し <code>Enter</code> で集結開始UTCを逆算（到達補正は 0 にリセット、5 分超なら自動で 10 分待機へ切替）。起動後は「集結カウント」横の <code>▲/▼</code> で直接 ±1 秒微調整できます。</span>',
           alertAlly: '着弾30秒前：味方(青)',
           alertEnemy: '着弾30秒前：敵方(赤)',
           col_ally: '所属同盟',
@@ -3693,16 +3847,19 @@
             '「所属同盟」「集結主名」「行軍秒数」（初期値 36 秒）、「ペット行軍秒数」（初期値 30 秒、行軍秒数とは独立）、「集結待機(分)」（初期値 5 分）を設定します。',
             '「ペットバフ (ON)」を押すとボタン下で 2 時間カウントダウンが始まり（0 到達または手動 OFF で終了）、計算が「ペット行軍秒数」に切り替わり強調表示されます。空／0 の間は一時的に行軍秒数を使用し、正数を入力すると即座に切り替わります。',
             '集結確認時に「集結フラグ (ON)」を押すと集結開始UTCを記録してカウントダウンを開始します。着弾終了や全集結リセット時でもペットバフの ON 状態と 2 時間カウントダウンは維持されます。',
-            '誤差を補正する場合は「集結待残時間」に mm:ss を入力し Enter または欄外クリックで確定すると、「到達補正時間」を自動算出して集結カウントと着弾UTCを同期します。',
-            '「行軍秒数」「ペット行軍秒数」「到達補正時間」は右側 ▲/▼ とキーボード ↑/↓ で ±1 秒微調整できます。各入力欄で Enter を押すと同列の下の行へ移動します（Shift+Enter で上の行へ）。',
+            '途中から集結を確認した場合や基準を再設定する場合は、「集結待残時間」に mm:ss を入力し Enter または欄外クリックで確定すると「集結開始UTC」を逆算し「到達補正時間」を 0 にリセットします（05:00 超かつ待機 10 分未満なら自動で 10 分待機に切替）。',
+            '集結起動 (ON) 中は「集結カウント」右側に ▲/▼ ボタンが表示され直接 ±1 秒微調整できます（到達補正時間に連動）。「行軍秒数」「ペット行軍秒数」「到達補正時間」も ▲/▼ とキーボード ↑/↓ で ±1 秒微調整でき、各入力欄で Enter を押すと同列の下の行へ移動します（Shift+Enter で上の行へ）。',
             '着弾の 30 秒前に味方(青)／敵方(赤)で自動変色します。着弾時刻を経過すると色が元に戻り、集結フラグが OFF になって開始・待残・補正欄がクリアされます。',
             '表ヘッダー左の ⋮⋮ をドラッグして列順、「集結主名」左の ⋮⋮ をドラッグして行順を変更できます。上部ボタンで台湾・日本時間やツールバーの開閉、「⚙ 列の表示」から列の表示／非表示や「主要6列のみ」を切り替えられます。'
           ],
           toolbarGuideTitle: 'ツールバー機能説明',
           toolbarGuideItems: [
             { label: '+ 行を追加', desc: '表の一番下に新しい行を追加します（初期値：行軍 36 秒、ペット行軍 30 秒、待機 5 分、ペットバフ OFF）。' },
-            { label: '着弾UTC順に並べ替え', desc: '集結 ON で着弾時間が算出済みの行を早い順に上部へ並べ替えます（OFF 行は下部）。' },
+            { label: '着弾UTC順に並べ替え', desc: '集結 ON で着弾時間が算出済みの行を早い順に上部へ並べ替えます（OFF 行は下部／クラウド時は自端末の表示のみ）。' },
+            { label: '所属同盟順に並べ替え', desc: '味方（LOG／VBQ／VRR／YZP 等）を上、敵方（敵1／幽靈1／敵2／幽靈2 等）を下、空欄を最下部へ並べ替えます（クラウド時は自端末の表示のみ、「共有順に戻す」で復元可）。' },
+            { label: '行軍を初期値に戻す', desc: '全行の行軍秒数を 36 秒、ペット行軍秒数を 30 秒へ一括復元します（名簿と計測状態は保持／確認画面あり）。' },
             { label: '全集結リセット', desc: '全行の集結フラグを OFF にし、集結開始UTC・集結待残時間・到達補正時間をクリアします（基本設定とペットバフ 2 時間カウントダウンは保持）。' },
+            { label: '敵軍をすべて削除', desc: '終了後に敵方同盟の行をまとめて削除します（確認画面あり／全行が敵軍の場合は空行を 1 行残します）。' },
             { label: '手動保存', desc: '現在の表データ・列設定・表示状態をブラウザへ即時保存します（通常は変更ごとに自動保存されます）。' },
             { label: 'エクスポート (.json)', desc: '行データ・列順・非表示設定・折りたたみ状態を .json ファイルとして書き出します。' },
             { label: 'インポート', desc: '書き出した .json ファイルを読み込み、表データと設定を復元します。' }
@@ -3742,7 +3899,20 @@
           toastImported: function (n) { return n + ' 行のデータをインポートしました'; },
           toastImportError: 'インポート失敗：ファイル形式が正しくありません',
           toastCalibInvalid: '有効な mm:ss または秒数（例: 04:10）を入力してください',
-          toastCalibApplied: function (corrStr) { return '集結待残時間を同期しました（到達補正：' + corrStr + '秒）'; },
+          toastCalibApplied: function (startHms) { return '集結待残時間から逆算しました（集結開始 UTC ' + startHms + '・到達補正 0）'; },
+          toastCalibAppliedAutoWait: function (startHms) { return '5 分超のため自動で 10 分待機に切替え逆算しました（集結開始 UTC ' + startHms + '）'; },
+          toastRemainStepInactive: 'この行は未起動 (OFF) のため ±1 秒微調整できません',
+          toastSortAllyDone: '所属同盟順に並べ替えました（味方を上・敵方を下）',
+          toastSortAllyLocalDone: '所属同盟順に並べ替えました（この端末の表示のみ変更）',
+          resetMarchModalTitle: '全行の行軍秒数を初期値に戻しますか？',
+          resetMarchModalDesc: '表の全行について「行軍秒数」を 36 秒、「ペット行軍秒数」を 30 秒へ一括リセットし、オンライン中の全メンバーへ同期します（名簿と計測状態は保持）。',
+          resetMarchModalConfirm: '初期値に戻す',
+          toastResetMarchDone: '全行の行軍秒数を初期値（36秒／ペット30秒）に戻しました',
+          deleteEnemiesModalTitle: 'すべての敵軍行を削除しますか？',
+          deleteEnemiesModalDesc: function (n) { return '表にある ' + n + ' 件の敵軍行（敵1／幽靈1／敵2／幽靈2 等）をすべて削除します。オンライン中の全メンバーへ即時同期され、元に戻せません。続行しますか？'; },
+          deleteEnemiesModalConfirm: '敵軍を削除する',
+          toastDeleteEnemiesNone: '削除対象の敵軍行がありません',
+          toastDeleteEnemiesDone: function (n) { return n + ' 件の敵軍行を削除しました'; },
           toastCopySuccess: function (n) { return n + ' 件の着弾情報をコピーしました'; },
           toastCopySingleSuccess: 'この行の着弾情報をコピーしました',
           toastCopyEmpty: '対象の進行中集結がありません',
@@ -3910,7 +4080,19 @@
       var toolbarPanelEl = document.getElementById('toolbar-panel');
       var btnAddRow = document.getElementById('btn-add-row');
       var btnSort = document.getElementById('btn-sort');
+      var btnSortAlly = document.getElementById('btn-sort-ally');
+      var btnResetMarch = document.getElementById('btn-reset-march');
       var btnReset = document.getElementById('btn-reset');
+      var btnDeleteEnemies = document.getElementById('btn-delete-enemies');
+
+      var resetMarchModalEl = document.getElementById('reset-march-modal');
+      var btnResetMarchCancel = document.getElementById('btn-reset-march-cancel');
+      var btnResetMarchConfirm = document.getElementById('btn-reset-march-confirm');
+
+      var deleteEnemiesModalEl = document.getElementById('delete-enemies-modal');
+      var deleteEnemiesModalDescEl = document.getElementById('delete-enemies-modal-desc');
+      var btnDeleteEnemiesCancel = document.getElementById('btn-delete-enemies-cancel');
+      var btnDeleteEnemiesConfirm = document.getElementById('btn-delete-enemies-confirm');
       var saveStatusTextEl = document.getElementById('save-status-text');
       var btnManualSave = document.getElementById('btn-manual-save');
       var btnExportJson = document.getElementById('btn-export-json');
@@ -5556,6 +5738,17 @@
         saveState(false);
       }
 
+      function stepRemainOffsetSeconds(index, delta) {
+        if (!isEditAllowed()) return;
+        if (index < 0 || index >= rows.length) return;
+        var row = rows[index];
+        if (!row.active) {
+          showToast(t('toastRemainStepInactive'), 'warn');
+          return;
+        }
+        stepOffsetSeconds(index, delta);
+      }
+
       function commitActualRemain(index) {
         if (!isEditAllowed()) return;
         var row = rows[index];
@@ -5579,39 +5772,48 @@
 
         var now = getNowMs();
         var waitMin = parseWaitMinutes(row.wait);
-        var nextOffsetSec;
+        var autoSwitchedWait = false;
 
-        if (!row.active) {
-          row.active = true;
-          row.rallyStartMs = now;
-          var baseRemainSec = Math.round(waitMin * 60);
-          nextOffsetSec = targetSec - baseRemainSec;
-        } else {
-          var prevOffsetSec = parseOffsetSeconds(row.offsetStr);
-          var departMs = row.rallyStartMs + Math.round(waitMin * 60000) + prevOffsetSec * 1000;
-          var currentRemainSec = Math.round((departMs - now) / 1000);
-          nextOffsetSec = Math.round(prevOffsetSec + (targetSec - currentRemainSec));
+        // Safeguard: if entered remaining time > 5m (300s) and current wait < 10m (and < targetSec), auto-switch wait to 10m
+        if (targetSec > 300 && waitMin < 10 && Math.round(waitMin * 60) < targetSec) {
+          row.wait = '10';
+          waitMin = 10;
+          if (dom && dom.waitInput) dom.waitInput.value = '10';
+          autoSwitchedWait = true;
         }
 
-        var nextOffsetStr = formatSignedSeconds(nextOffsetSec);
-        row.offsetStr = nextOffsetStr;
-        dom.offsetInput.value = nextOffsetStr;
+        // Unified back-calculation: rallyStartMs = now + targetSec - waitMin*60; offset resets cleanly to 0 ('')
+        row.active = true;
+        row.rallyStartMs = now + targetSec * 1000 - Math.round(waitMin * 60000);
+        row.offsetStr = '';
+        row.lastSyncLaunchMs = null;
+        dom.offsetInput.value = '';
 
         var formattedRemain = formatMmSs(targetSec);
         row.actualRemain = formattedRemain;
         dom.remainInput.value = formattedRemain;
 
         updateRowDynamicUI(index, now);
+        if (syncWinOpen) updateSyncWindow(now);
         if (reinfWinOpen) updateReinforceWindow(now);
         updateBadges();
-        syncRowFieldsToCloud(row, {
-          active: row.active,
+
+        var cloudPatch = {
+          active: true,
           rallyStartMs: row.rallyStartMs,
           actualRemain: row.actualRemain,
-          offsetStr: row.offsetStr
-        });
+          offsetStr: '',
+          lastSyncLaunchMs: null
+        };
+        if (autoSwitchedWait) cloudPatch.wait = row.wait;
+        syncRowFieldsToCloud(row, cloudPatch);
         saveState(false);
-        showToast(t('toastCalibApplied')(nextOffsetStr), 'success');
+
+        var startHms = formatUtcHms(row.rallyStartMs);
+        showToast(
+          autoSwitchedWait ? t('toastCalibAppliedAutoWait')(startHms) : t('toastCalibApplied')(startHms),
+          'success'
+        );
       }
 
       // =====================================================================
@@ -5709,7 +5911,7 @@
         tdFlag.appendChild(flagBtn);
         cellsByCol.flag = tdFlag;
 
-        // 5. actualRemain
+        // 5. actualRemain (pure calibration input)
         var tdRemain = document.createElement('td');
         tdRemain.setAttribute('data-col', 'actualRemain');
         tdRemain.className = 'col-center';
@@ -5723,18 +5925,53 @@
         tdRemain.appendChild(remainInput);
         cellsByCol.actualRemain = tdRemain;
 
-        // 6. countdown
+        // 6. countdown (with ±1s quick-adjust buttons shown when ON & editable)
         var tdCountdown = document.createElement('td');
         tdCountdown.setAttribute('data-col', 'countdown');
         tdCountdown.className = 'col-center';
+
+        var cdWrap = document.createElement('div');
+        cdWrap.className = 'countdown-cell-wrap';
+
+        var cdTextCol = document.createElement('div');
+        cdTextCol.className = 'countdown-text-col';
+
         var countdownMain = document.createElement('div');
         countdownMain.className = 'countdown-main';
         countdownMain.textContent = '--:--';
         var marchBadge = document.createElement('span');
         marchBadge.className = 'march-badge';
         marchBadge.textContent = '';
-        tdCountdown.appendChild(countdownMain);
-        tdCountdown.appendChild(marchBadge);
+
+        cdTextCol.appendChild(countdownMain);
+        cdTextCol.appendChild(marchBadge);
+
+        var cdBtns = document.createElement('div');
+        cdBtns.className = 'countdown-stepper-btns';
+
+        var cdUpBtn = document.createElement('button');
+        cdUpBtn.type = 'button';
+        cdUpBtn.className = 'cd-step-btn step-up';
+        cdUpBtn.dataset.stepField = 'countdown';
+        cdUpBtn.dataset.stepDelta = '1';
+        cdUpBtn.tabIndex = -1;
+        cdUpBtn.title = '+1s';
+        cdUpBtn.innerHTML = '&#9650;';
+
+        var cdDownBtn = document.createElement('button');
+        cdDownBtn.type = 'button';
+        cdDownBtn.className = 'cd-step-btn step-down';
+        cdDownBtn.dataset.stepField = 'countdown';
+        cdDownBtn.dataset.stepDelta = '-1';
+        cdDownBtn.tabIndex = -1;
+        cdDownBtn.title = '-1s';
+        cdDownBtn.innerHTML = '&#9660;';
+
+        cdBtns.appendChild(cdUpBtn);
+        cdBtns.appendChild(cdDownBtn);
+        cdWrap.appendChild(cdTextCol);
+        cdWrap.appendChild(cdBtns);
+        tdCountdown.appendChild(cdWrap);
         cellsByCol.countdown = tdCountdown;
 
         // 7. march
@@ -6163,6 +6400,161 @@
         showToast(t('toastResetDone'), 'success');
       }
 
+      function getAllianceSortKey(allyRaw) {
+        var val = String(allyRaw || '').trim();
+        if (!val) return { group: 99, sub: '' };
+
+        if (isEnemyAlliance(val)) {
+          if (val === '敵1' || val === '1' || val === '１') return { group: 10, sub: val };
+          if (val === '幽靈1' || val === '幽霊1') return { group: 11, sub: val };
+          if (val === '敵2' || val === '2' || val === '２') return { group: 12, sub: val };
+          if (val === '幽靈2' || val === '幽霊2') return { group: 13, sub: val };
+          return { group: 14, sub: val };
+        }
+
+        var up = val.toUpperCase();
+        if (up === 'LOG') return { group: 0, sub: up };
+        if (up === 'VBQ') return { group: 1, sub: up };
+        if (up === 'VRR') return { group: 2, sub: up };
+        if (up === 'YZP') return { group: 3, sub: up };
+        return { group: 4, sub: up };
+      }
+
+      function sortRowsByAlliance() {
+        var now = getNowMs();
+        var paired = rows.map(function (row, idx) {
+          var key = getAllianceSortKey(row.ally);
+          return { row: row, dom: rowDomCache[idx], idx: idx, group: key.group, sub: key.sub };
+        });
+
+        paired.sort(function (a, b) {
+          if (a.group !== b.group) return a.group - b.group;
+          if (a.sub !== b.sub) return a.sub < b.sub ? -1 : 1;
+          return a.idx - b.idx;
+        });
+
+        rows = paired.map(function (p) { return p.row; });
+        rowDomCache = paired.map(function (p) { return p.dom; });
+        for (var i = 0; i < rowDomCache.length; i++) {
+          if (tbodyEl.children[i] !== rowDomCache[i].tr) {
+            tbodyEl.insertBefore(rowDomCache[i].tr, tbodyEl.children[i] || null);
+          }
+        }
+        reindexRowMetadata();
+
+        if (cloudMode === 'cloud') {
+          localVisualOrderIds = rows.map(function (r) { return r.id; });
+          updateSortResetBtnUI();
+          updateAllDynamicUI(now);
+          showToast(t('toastSortAllyLocalDone'), 'success');
+        } else {
+          saveState(false);
+          updateAllDynamicUI(now);
+          showToast(t('toastSortAllyDone'), 'success');
+        }
+      }
+
+      function executeResetDefaultMarch() {
+        if (!isEditAllowed()) return;
+        var cloudPatch = {};
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var dom = rowDomCache[i];
+          r.march = 36;
+          r.petMarchStr = '30';
+          if (r._dirtyFields) {
+            delete r._dirtyFields.march;
+            delete r._dirtyFields.petMarchStr;
+          }
+          if (dom) {
+            dom.marchInput.value = '36';
+            dom.petMarchInput.value = '30';
+          }
+          if (isCloudEditorActive() && r.id) {
+            cloudPatch[r.id + '/march'] = 36;
+            cloudPatch[r.id + '/petMarchStr'] = '30';
+          }
+        }
+        if (isCloudEditorActive() && Object.keys(cloudPatch).length > 0) {
+          cloudDb.ref('room/rows').update(cloudPatch).catch(handleCloudWriteError);
+        }
+        saveState(false);
+        updateAllDynamicUI(getNowMs());
+        showToast(t('toastResetMarchDone'), 'success');
+      }
+
+      function executeDeleteAllEnemies() {
+        if (!isEditAllowed()) return;
+        var keptRows = [];
+        var keptDoms = [];
+        var deletedIds = [];
+        var deletedIdSet = {};
+
+        for (var i = 0; i < rows.length; i++) {
+          if (isEnemyAlliance(rows[i].ally)) {
+            deletedIds.push(rows[i].id);
+            deletedIdSet[rows[i].id] = true;
+            if (rowDomCache[i] && rowDomCache[i].tr && rowDomCache[i].tr.parentNode) {
+              rowDomCache[i].tr.parentNode.removeChild(rowDomCache[i].tr);
+            }
+          } else {
+            keptRows.push(rows[i]);
+            keptDoms.push(rowDomCache[i]);
+          }
+        }
+
+        if (deletedIds.length === 0) {
+          showToast(t('toastDeleteEnemiesNone'), 'warn');
+          return;
+        }
+
+        var fallbackRow = null;
+        if (keptRows.length === 0) {
+          fallbackRow = createDefaultRow('', '', 1000);
+          var fbDom = createRowElement(fallbackRow, 0);
+          tbodyEl.appendChild(fbDom.tr);
+          applyReadOnlyToRowDom(fbDom);
+          keptRows.push(fallbackRow);
+          keptDoms.push(fbDom);
+        }
+
+        rows = keptRows;
+        rowDomCache = keptDoms;
+
+        if (localVisualOrderIds !== null) {
+          localVisualOrderIds = localVisualOrderIds.filter(function (id) { return !deletedIdSet[id]; });
+          if (fallbackRow) localVisualOrderIds.push(fallbackRow.id);
+        }
+
+        if (isCloudEditorActive()) {
+          var rowUpdates = {};
+          var syncSelUpdates = {};
+          for (var d = 0; d < deletedIds.length; d++) {
+            if (deletedIds[d]) {
+              rowUpdates[deletedIds[d]] = null;
+              if (syncSelectedIds[deletedIds[d]]) {
+                syncSelUpdates[deletedIds[d]] = null;
+                delete syncSelectedIds[deletedIds[d]];
+              }
+            }
+          }
+          if (fallbackRow) {
+            rowUpdates[fallbackRow.id] = serializeSingleRow(fallbackRow, 1000);
+          }
+          cloudDb.ref('room/rows').update(rowUpdates).catch(handleCloudWriteError);
+          if (Object.keys(syncSelUpdates).length > 0) {
+            cloudDb.ref('room/sync/selectedIds').update(syncSelUpdates).catch(function () {});
+          }
+        }
+
+        reindexRowMetadata();
+        updateFirstVisibleCol();
+        applyReadOnlyState();
+        saveState(false);
+        updateAllDynamicUI(getNowMs());
+        showToast(t('toastDeleteEnemiesDone')(deletedIds.length), 'success');
+      }
+
       // =====================================================================
       // 14. REAL-TIME UI UPDATES (READ-ONLY ELEMENTS ONLY DURING TICKS)
       // =====================================================================
@@ -6375,7 +6767,8 @@
           if (sIdx === -1) return;
           var sField = stepBtn.dataset.stepField;
           var delta = parseInt(stepBtn.dataset.stepDelta, 10) || 0;
-          if (sField === 'march') stepMarchSeconds(sIdx, delta);
+          if (sField === 'countdown' || sField === 'actualRemain') stepRemainOffsetSeconds(sIdx, delta);
+          else if (sField === 'march') stepMarchSeconds(sIdx, delta);
           else if (sField === 'petMarchStr') stepPetMarchSeconds(sIdx, delta);
           else if (sField === 'offsetStr') stepOffsetSeconds(sIdx, delta);
           return;
@@ -6458,12 +6851,13 @@
 
         // ArrowUp / ArrowDown ±1s micro-adjustments
         if (
-          (field === 'march' || field === 'petMarchStr' || field === 'offsetStr') &&
+          (field === 'actualRemain' || field === 'march' || field === 'petMarchStr' || field === 'offsetStr') &&
           (e.key === 'ArrowUp' || e.key === 'ArrowDown')
         ) {
           e.preventDefault();
           var delta = e.key === 'ArrowUp' ? 1 : -1;
-          if (field === 'march') stepMarchSeconds(idx, delta);
+          if (field === 'actualRemain') stepRemainOffsetSeconds(idx, delta);
+          else if (field === 'march') stepMarchSeconds(idx, delta);
           else if (field === 'petMarchStr') stepPetMarchSeconds(idx, delta);
           else stepOffsetSeconds(idx, delta);
         }
@@ -6647,6 +7041,7 @@
 
       btnAddRow.addEventListener('click', addNewRow);
       btnSort.addEventListener('click', sortRowsByArrival);
+      btnSortAlly.addEventListener('click', sortRowsByAlliance);
 
       btnManualSave.addEventListener('click', function () {
         saveState(true);
@@ -6687,9 +7082,67 @@
         if (e.target === resetModalEl) closeResetModal();
       });
 
+      // Reset Default March Modal
+      function openResetMarchModal() {
+        if (!isEditAllowed()) return;
+        closeFloatingDropdown();
+        closeRowContextMenu();
+        closeColVisPopover();
+        resetMarchModalEl.classList.add('open');
+      }
+
+      function closeResetMarchModal() {
+        resetMarchModalEl.classList.remove('open');
+      }
+
+      btnResetMarch.addEventListener('click', openResetMarchModal);
+      btnResetMarchCancel.addEventListener('click', closeResetMarchModal);
+      btnResetMarchConfirm.addEventListener('click', function () {
+        closeResetMarchModal();
+        executeResetDefaultMarch();
+      });
+      resetMarchModalEl.addEventListener('click', function (e) {
+        if (e.target === resetMarchModalEl) closeResetMarchModal();
+      });
+
+      // Delete All Enemies Modal
+      function openDeleteEnemiesModal() {
+        if (!isEditAllowed()) return;
+        closeFloatingDropdown();
+        closeRowContextMenu();
+        closeColVisPopover();
+        var enemyCount = 0;
+        for (var i = 0; i < rows.length; i++) {
+          if (isEnemyAlliance(rows[i].ally)) enemyCount++;
+        }
+        if (enemyCount === 0) {
+          showToast(t('toastDeleteEnemiesNone'), 'warn');
+          return;
+        }
+        deleteEnemiesModalDescEl.textContent = t('deleteEnemiesModalDesc')(enemyCount);
+        deleteEnemiesModalEl.classList.add('open');
+      }
+
+      function closeDeleteEnemiesModal() {
+        deleteEnemiesModalEl.classList.remove('open');
+      }
+
+      btnDeleteEnemies.addEventListener('click', openDeleteEnemiesModal);
+      btnDeleteEnemiesCancel.addEventListener('click', closeDeleteEnemiesModal);
+      btnDeleteEnemiesConfirm.addEventListener('click', function () {
+        closeDeleteEnemiesModal();
+        executeDeleteAllEnemies();
+      });
+      deleteEnemiesModalEl.addEventListener('click', function (e) {
+        if (e.target === deleteEnemiesModalEl) closeDeleteEnemiesModal();
+      });
+
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           if (resetModalEl.classList.contains('open')) closeResetModal();
+          if (resetMarchModalEl.classList.contains('open')) closeResetMarchModal();
+          if (deleteEnemiesModalEl.classList.contains('open')) closeDeleteEnemiesModal();
+          if (importConfirmModalEl.classList.contains('open')) closeImportConfirmModal();
           if (activeDropdownState) closeFloatingDropdown();
           if (contextMenuRowIndex !== -1) closeRowContextMenu();
           if (colVisPopoverEl.classList.contains('open')) closeColVisPopover();
