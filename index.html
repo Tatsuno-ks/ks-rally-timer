@@ -1986,6 +1986,66 @@
       color: #ffffff;
     }
 
+    .sync-quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      background: #10182b;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.72);
+    }
+
+    .sync-quick-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-quick-group {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .sync-quick-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .sync-quick-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    .sync-quick-btn:active {
+      background: rgba(14, 165, 233, 0.35);
+    }
+
+    .sync-quick-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 1px 8px rgba(14, 165, 233, 0.45);
+    }
+
     .sync-win-summary {
       display: flex;
       flex-wrap: wrap;
@@ -2777,6 +2837,10 @@
       pointer-events: none;
     }
 
+    body.is-readonly .sync-quick-bar {
+      display: none !important;
+    }
+
     body.is-readonly .sync-cb {
       pointer-events: none;
       opacity: 0.7;
@@ -3325,6 +3389,18 @@
       </div>
     </div>
 
+    <div id="sync-quick-bar" class="sync-quick-bar">
+      <span class="sync-quick-label" data-i18n="syncQuickLabel">快選發動(秒)</span>
+      <div id="sync-quick-group" class="sync-quick-group" role="group" aria-label="Quick Launch Seconds">
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="00">00</button>
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="10">10</button>
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="20">20</button>
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="30">30</button>
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="40">40</button>
+        <button type="button" class="sync-quick-btn" data-sync-quick-ss="50">50</button>
+      </div>
+    </div>
+
     <div class="sync-win-summary">
       <div class="sync-summary-metrics">
         <span class="sync-metric">
@@ -3679,6 +3755,7 @@
           syncWinTitle: '⚡ 集結同期',
           syncUtcLabel: '目前 UTC',
           syncLaunchLabel: '同期集結發動(秒)',
+          syncQuickLabel: '快選發動(秒)',
           syncSetBtn: '設定',
           syncClearBtn: '清除',
           syncBaseLabel: '基準發動 UTC:',
@@ -3694,7 +3771,7 @@
           syncGuideTitle: '集結同期視窗說明',
           syncGuideItems: [
             { label: '開啟與拖曳', desc: '點擊頂部「⚡ 集結同期」開啟非遮罩浮動視窗，可按住標題列自由移至畫面角落，背景主表格仍可直接操作。' },
-            { label: '基準發動秒數 (ss)', desc: '輸入 00～59 秒數並按 Enter、點「設定」或離開輸入框鎖定；輸入大於目前 UTC 秒數時為當下 hh:mm:ss，小於或等於時自動進位至下一分鐘 hh:(mm+1):ss。' },
+            { label: '基準發動秒數 (ss) 與快選鍵', desc: '可直接點擊「00 / 10 / 20 / 30 / 40 / 50」快選膠囊一鍵鎖定，或手動輸入 00～59 秒數並按 Enter／點「設定」鎖定；數值大於目前 UTC 秒數時為當下 hh:mm:ss，小於或等於時自動進位至下一分鐘 hh:(mm+1):ss。' },
             { label: '同步公式與排序', desc: '自動載入主視窗所有已填名之我方集結主，勾選者自動依發動由早到晚排到最上方；系統會自動採用寵物增益 ON 時的寵物行軍秒數，依「基準發動 + (最長總耗時 − 各自總耗時)」算出各自發動 UTC 與共同的「預計同時着彈 UTC」。' },
             { label: '5 秒警示與押せ！連動', desc: '發動倒數剩 5 秒內醒目閃爍；倒數歸零時亮起純視覺警示燈「押せ！」（3 秒後自動熄滅），並同步將主視窗該集結主切為 ON（若原本為 ON 亦會以新同期發動時間覆寫）。' },
             { label: '一鍵複製發動表', desc: '點擊「📋 複製發動表」即可複製預計同時着彈 UTC 與所有已勾選集結主的發動時間表，方便貼至同盟頻道或 Discord。' }
@@ -3925,6 +4002,7 @@
           syncWinTitle: '⚡ 集結同期',
           syncUtcLabel: '現在 UTC',
           syncLaunchLabel: '同期発動時間(秒)',
+          syncQuickLabel: 'クイック設定(秒)',
           syncSetBtn: '設定',
           syncClearBtn: 'クリア',
           syncBaseLabel: '基準発動 UTC:',
@@ -3940,7 +4018,7 @@
           syncGuideTitle: '集結同期ウィンドウ説明',
           syncGuideItems: [
             { label: '起動と移動', desc: '上部の「⚡ 集結同期」からドラッグ可能なフローティングウィンドウを開けます。背景のメイン表はそのまま操作できます。' },
-            { label: '同期発動秒数 (ss)', desc: '00〜59 の秒数を入力し Enter・設定ボタン・欄外クリックで確定します。現在の UTC 秒数より大きければ同分、以下であれば次分 (mm+1) に設定されます。' },
+            { label: '同期発動秒数 (ss) とクイック設定', desc: '「00 / 10 / 20 / 30 / 40 / 50」のクイックボタンでワンクリック設定できるほか、00〜59 の任意秒数を手入力して Enter・設定ボタンでも確定できます。現在の UTC 秒数より大きければ同分、以下であれば次分 (mm+1) に設定されます。' },
             { label: '同期計算と自動並替', desc: 'メイン表の味方集結主を自動読込し、チェックしたメンバーを発動が早い順に上部へ並べ替えます。ペットバフ ON 時はペット行軍秒数を自動採用し、「基準発動 + (最長総時間 − 各自総時間)」で各自発動 UTC と「予定同時着弾 UTC」を算出します。' },
             { label: '5秒警告と「押せ！」連動', desc: '発動まで残り 5 秒以内で点滅警告し、0 到達で視覚専用ランプ「押せ！」が点灯（3 秒後に自動消灯）すると同時にメイン表の該当行を自動で ON に切り替えます（既に ON の場合も新しい発動 UTC で上書き）。' },
             { label: '発動表コピー', desc: '「📋 発動表をコピー」で予定同時着弾 UTC と選択メンバーの各自発動時刻をまとめてコピーできます。' }
@@ -4130,6 +4208,8 @@
       var syncSsInputEl = document.getElementById('sync-ss-input');
       var btnSyncSet = document.getElementById('btn-sync-set');
       var btnSyncClear = document.getElementById('btn-sync-clear');
+      var syncQuickGroupEl = document.getElementById('sync-quick-group');
+      var syncQuickBtns = syncQuickGroupEl ? syncQuickGroupEl.querySelectorAll('button[data-sync-quick-ss]') : [];
       var syncBaseValEl = document.getElementById('sync-base-val');
       var syncArrivalValEl = document.getElementById('sync-arrival-val');
       var btnSyncCopy = document.getElementById('btn-sync-copy');
@@ -7387,6 +7467,7 @@
         syncUtcTimeEl.textContent = formatUtcHms(nowMs);
         syncBaseValEl.textContent = syncBaseLaunchMs !== null ? formatUtcHms(syncBaseLaunchMs) : '--:--:--';
         syncArrivalValEl.textContent = plan.arrivalMs !== null ? formatUtcHms(plan.arrivalMs) : '--:--:--';
+        updateSyncQuickBtnsUI();
 
         // Build structural signature to avoid wiping DOM on normal 1s ticks
         var sigParts = [currentLang, isEditAllowed() ? 'E' : 'R'];
@@ -7469,6 +7550,16 @@
         return mainStateChanged;
       }
 
+      function updateSyncQuickBtnsUI() {
+        if (!syncQuickBtns || !syncQuickBtns.length) return;
+        var lockedSs = syncBaseLaunchMs !== null ? pad2(Math.floor(syncBaseLaunchMs / 1000) % 60) : '';
+        for (var i = 0; i < syncQuickBtns.length; i++) {
+          var isMatch = Boolean(lockedSs) && syncQuickBtns[i].dataset.syncQuickSs === lockedSs;
+          syncQuickBtns[i].classList.toggle('active', isMatch);
+          syncQuickBtns[i].setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        }
+      }
+
       function lockSyncSeconds(rawStr) {
         if (!isEditAllowed()) return;
         var norm = normalizeFullWidth(rawStr);
@@ -7506,6 +7597,7 @@
             updatedAt: firebase.database.ServerValue.TIMESTAMP
           }).catch(handleCloudWriteError);
         }
+        updateSyncQuickBtnsUI();
         updateSyncWindow(now);
         showToast(t('toastSyncLocked')(formatUtcHms(syncBaseLaunchMs)), 'success');
       }
@@ -7523,6 +7615,7 @@
             updatedAt: firebase.database.ServerValue.TIMESTAMP
           }).catch(handleCloudWriteError);
         }
+        updateSyncQuickBtnsUI();
         updateSyncWindow(getNowMs());
         if (notify) showToast(t('toastSyncCleared'), 'success');
       }
@@ -7650,6 +7743,14 @@
       btnSyncClear.addEventListener('click', function () {
         clearSyncLaunchTime(true);
       });
+
+      if (syncQuickGroupEl) {
+        syncQuickGroupEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-sync-quick-ss]');
+          if (!btn || !isEditAllowed()) return;
+          lockSyncSeconds(btn.dataset.syncQuickSs);
+        });
+      }
 
       btnSyncCopy.addEventListener('click', copySyncLaunchTable);
 
@@ -8095,6 +8196,9 @@
         if (syncSsInputEl) syncSsInputEl.disabled = ro;
         if (btnSyncSet) btnSyncSet.disabled = ro;
         if (btnSyncClear) btnSyncClear.disabled = ro;
+        for (var qb = 0; qb < syncQuickBtns.length; qb++) {
+          syncQuickBtns[qb].disabled = ro;
+        }
         if (syncWinOpen) {
           syncLastRenderSig = '';
           updateSyncWindow(getNowMs());
@@ -8303,6 +8407,7 @@
         }
         syncSelectedIds = nextSel;
         syncLastRenderSig = '';
+        updateSyncQuickBtnsUI();
         updateSyncWindow(getNowMs());
       }
 
